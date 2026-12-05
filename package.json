@@ -1,18 +1,30 @@
 {
-  "name": "portfolio-website-testing",
+  "name": "alanliangdev-site",
+  "type": "module",
   "version": "1.0.0",
-  "description": "Testing dependencies for portfolio website",
   "private": true,
   "scripts": {
-    "test": "python scripts/run-tests.py",
-    "test:content": "python scripts/validate-content.py",
-    "test:build": "mkdocs build --clean --strict",
-    "test:lighthouse": "lhci autorun",
-    "lint:markdown": "markdownlint docs/**/*.md --config .markdownlint.json"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.2.0",
+    "@astrojs/react": "^4.2.0",
+    "@astrojs/rss": "^4.0.11",
+    "@astrojs/sitemap": "^3.3.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^5.7.0",
+    "lucide-react": "^0.487.0",
+    "motion": "^12.6.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
-    "@lhci/cli": "^0.12.0",
-    "markdownlint-cli": "^0.37.0",
-    "broken-link-checker": "^0.7.8"
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.8.0"
   }
 }

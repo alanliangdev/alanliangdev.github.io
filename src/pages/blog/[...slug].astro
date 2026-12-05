@@ -1,0 +1,87 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-AU', { year: 'numeric', month: 'long', day: 'numeric' });
+---
+
+<Layout title={`${post.data.title} — ${SITE.name}`} description={post.data.description}>
+  <article class="space-y-10">
+    <header class="space-y-4 border-b border-[var(--border)] pb-8">
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1 font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        ← Back to Writing
+      </a>
+
+      <h1 class="font-serif text-4xl leading-tight text-[var(--ink)] sm:text-5xl">
+        {post.data.title}
+      </h1>
+
+      <p class="text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+        {post.data.description}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1 font-mono text-xs text-[var(--muted)]">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <span>·</span>
+        <span>{post.data.readingTime}</span>
+        {post.data.tags.length > 0 && (
+          <>
+            <span>·</span>
+            <div class="flex flex-wrap gap-1.5">
+              {post.data.tags.map((tag) => (
+                <span class="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--ink)]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </header>
+
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_200px]">
+      <div class="prose-editorial min-w-0">
+        <Content />
+      </div>
+
+      {toc.length > 0 && (
+        <aside class="hidden lg:block">
+          <div class="sticky top-24 space-y-3 border-l border-[var(--border)] pl-4">
+            <div class="font-mono text-[11px] uppercase tracking-wider text-[var(--muted)]">
+              On this page
+            </div>
+            <ul class="space-y-2 text-xs">
+              {toc.map((h) => (
+                <li class={h.depth === 3 ? 'pl-3' : ''}>
+                  <a
+                    href={`#${h.slug}`}
+                    class="text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )}
+    </div>
+  </article>
+</Layout>

@@ -1,0 +1,98 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { AWARDS, CERTIFICATIONS, EDUCATION, EXPERIENCE, SITE, SKILLS } from '../data/site';
+---
+
+<Layout title={`Resume — ${SITE.name}`} description="Resume of Alan Liang, Staff Software and Platform Engineer in Melbourne.">
+  <section class="space-y-10">
+    <div class="flex flex-col justify-between gap-4 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end">
+      <div class="space-y-1">
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Resume</p>
+        <h1 class="font-serif text-4xl text-[var(--ink)]">{SITE.name}</h1>
+        <p class="text-sm text-[var(--muted)]">
+          {SITE.role} · Melbourne, Victoria, Australia
+        </p>
+        <div class="flex flex-wrap gap-x-3 gap-y-1 pt-1 font-mono text-xs text-[var(--muted)]">
+          <a href={`mailto:${SITE.email}`} class="hover:text-[var(--accent)]">{SITE.email}</a>
+          <span>·</span>
+          <a href={SITE.linkedin} target="_blank" rel="noreferrer" class="hover:text-[var(--accent)]">LinkedIn</a>
+          <span>·</span>
+          <a href={SITE.github} target="_blank" rel="noreferrer" class="hover:text-[var(--accent)]">github.com/{SITE.handle}</a>
+        </div>
+      </div>
+      <button
+        type="button"
+        onclick="window.print()"
+        class="w-fit rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] px-3.5 py-2 font-mono text-xs text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)] print:hidden"
+      >
+        Print / Save PDF
+      </button>
+    </div>
+
+    <!-- Skills -->
+    <div class="space-y-3">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Technical Skills</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        {SKILLS.map((group) => (
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)]/45 p-4">
+            <div class="font-mono text-xs font-medium text-[var(--ink)]">{group.label}</div>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
+              {group.items.join(', ')}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Work Experience -->
+    <div class="space-y-6">
+      <h2 class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Work Experience</h2>
+      <div class="space-y-7">
+        {EXPERIENCE.map((item) => (
+          <div class="space-y-2 border-b border-[var(--border)] pb-6 last:border-b-0">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <h3 class="text-base font-semibold text-[var(--ink)]">{item.role}</h3>
+                <p class="font-mono text-xs text-[var(--accent)]">{item.company}</p>
+              </div>
+              <span class="font-mono text-xs text-[var(--muted)]">
+                {item.period} · {item.location}
+              </span>
+            </div>
+            <p class="text-sm text-[var(--muted)]">{item.summary}</p>
+            <ul class="list-disc space-y-1.5 pl-5 text-sm text-[var(--muted)]">
+              {item.highlights.map((h) => (
+                <li>{h}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Education & Certs -->
+    <div class="grid gap-6 border-t border-[var(--border)] pt-6 sm:grid-cols-2">
+      <div class="space-y-2">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Education</h2>
+        {EDUCATION.map((edu) => (
+          <div class="space-y-0.5 text-sm">
+            <div class="font-medium text-[var(--ink)]">{edu.degree}</div>
+            <div class="text-xs text-[var(--muted)]">{edu.institution} · {edu.period}</div>
+          </div>
+        ))}
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Certifications &amp; Awards</h2>
+        <ul class="space-y-1 text-xs text-[var(--muted)]">
+          {CERTIFICATIONS.map((c) => (
+            <li><strong class="font-medium text-[var(--ink)]">{c.name}</strong> ({c.year})</li>
+          ))}
+          {AWARDS.map((a) => (
+            <li>{a.name} ({a.year})</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,132 @@
+---
+import { getCollection } from 'astro:content';
+import Header from '../components/Header';
+import CommandPalette, { type SearchItem } from '../components/CommandPalette';
+import { SITE } from '../data/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${SITE.name} — ${SITE.role}`,
+  description = SITE.tagline,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+
+const allPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const searchItems: SearchItem[] = [
+  { id: 'nav-home', title: 'Home', subtitle: 'Overview & telemetry topology', href: '/', group: 'Navigate' },
+  { id: 'nav-blog', title: 'Writing', subtitle: 'Engineering notes & essays', href: '/blog', group: 'Navigate' },
+  { id: 'nav-projects', title: 'Projects', subtitle: 'Platform work & open source', href: '/projects', group: 'Navigate' },
+  { id: 'nav-about', title: 'About', subtitle: 'Background, experience & stack', href: '/about', group: 'Navigate' },
+  { id: 'nav-resume', title: 'Resume', subtitle: 'Print-ready career summary', href: '/resume', group: 'Navigate' },
+  ...allProjects.map((project) => ({
+    id: `proj-${project.id}`,
+    title: project.data.title,
+    subtitle: project.data.summary,
+    href: `/projects/${project.id}`,
+    group: 'Projects' as const,
+  })),
+  ...allPosts.map((post) => ({
+    id: `post-${post.id}`,
+    title: post.data.title,
+    subtitle: post.data.description,
+    href: `/blog/${post.id}`,
+    group: 'Writing' as const,
+  })),
+  { id: 'act-theme', title: 'Toggle Light / Dark Theme', subtitle: 'Switch color scheme', group: 'Actions', action: 'toggle-theme' },
+  { id: 'act-copy', title: 'Copy Current Page URL', subtitle: 'Copy link to clipboard', group: 'Actions', action: 'copy-url' },
+  { id: 'act-github', title: 'Open GitHub Profile', subtitle: '@alanliangdev', href: SITE.github, external: true, group: 'Actions' },
+];
+---
+
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FAF9F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={new URL(currentPath, SITE.url).href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={new URL(currentPath, SITE.url).href} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:image" content={`${SITE.url}/og-image.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE.url}/og-image.png`} />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <title>{title}</title>
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'dark' || saved === 'light') {
+            root.setAttribute('data-theme', saved);
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            root.setAttribute('data-theme', 'dark');
+          }
+        } catch {}
+      })();
+    </script>
+  </head>
+
+  <body class="flex min-h-screen flex-col">
+    <Header currentPath={currentPath} client:load />
+
+    <main class="mx-auto w-full max-w-4xl flex-1 px-5 py-12 sm:px-6 sm:py-16">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[var(--border)]">
+      <div class="mx-auto flex max-w-4xl flex-col gap-4 px-5 py-8 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div class="flex items-center gap-2 font-mono">
+          <span class="inline-block h-2 w-2 rounded-full bg-[var(--accent)]"></span>
+          <span>{SITE.name} · {SITE.location}</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <a href={SITE.github} target="_blank" rel="noreferrer" class="transition-colors hover:text-[var(--ink)]">
+            GitHub
+          </a>
+          <a href={SITE.linkedin} target="_blank" rel="noreferrer" class="transition-colors hover:text-[var(--ink)]">
+            LinkedIn
+          </a>
+          <a href="/resume" class="transition-colors hover:text-[var(--ink)]">
+            Resume
+          </a>
+          <a href="/rss.xml" class="transition-colors hover:text-[var(--ink)]">
+            RSS
+          </a>
+          <span class="font-mono text-[11px] opacity-75">Press ⌘K to jump</span>
+        </div>
+      </div>
+    </footer>
+
+    <CommandPalette items={searchItems} client:idle />
+  </body>
+</html>

@@ -1,0 +1,87 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+---
+
+<Layout title={`${project.data.title} — ${SITE.name}`} description={project.data.summary}>
+  <article class="space-y-10">
+    <header class="space-y-5 border-b border-[var(--border)] pb-8">
+      <a
+        href="/projects"
+        class="inline-flex items-center gap-1 font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        ← Back to Projects
+      </a>
+
+      <div class="flex flex-wrap items-center gap-2 font-mono text-xs text-[var(--muted)]">
+        <span class="rounded border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-[var(--ink)]">
+          {project.data.category}
+        </span>
+        <span>·</span>
+        <span>{project.data.status}</span>
+        <span>·</span>
+        <span>{project.data.year}</span>
+      </div>
+
+      <h1 class="font-serif text-4xl leading-tight text-[var(--ink)] sm:text-5xl">
+        {project.data.title}
+      </h1>
+
+      <p class="max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+        {project.data.summary}
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        {project.data.metrics && (
+          <span class="rounded-lg bg-[var(--accent-soft)] px-3 py-1 font-mono text-xs text-[var(--accent)]">
+            {project.data.metrics}
+          </span>
+        )}
+        {project.data.repoUrl && (
+          <a
+            href={project.data.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          >
+            View on GitHub ↗
+          </a>
+        )}
+        {project.data.liveUrl && (
+          <a
+            href={project.data.liveUrl}
+            target="_blank"
+            rel="noreferrer"
+            class="rounded-lg bg-[var(--ink)] px-3 py-1 font-mono text-xs text-[var(--bg)] transition-opacity hover:opacity-90"
+          >
+            Live Demo ↗
+          </a>
+        )}
+      </div>
+
+      <div class="flex flex-wrap gap-1.5">
+        {project.data.tags.map((tag) => (
+          <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[11px] text-[var(--muted)]">
+            {tag}
+          </span>
+        ))}
+      </div>
+    </header>
+
+    <div class="prose-editorial max-w-3xl">
+      <Content />
+    </div>
+  </article>
+</Layout>

@@ -1,0 +1,178 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import TelemetryCanvas from '../components/TelemetryCanvas';
+import ExperienceTimeline from '../components/ExperienceTimeline';
+import { EXPERIENCE, SITE } from '../data/site';
+
+const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 4);
+
+const featuredProjects = (await getCollection('projects', ({ data }) => data.featured))
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 4);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-AU', { year: 'numeric', month: 'short', day: 'numeric' });
+---
+
+<Layout>
+  <!-- Hero -->
+  <section class="space-y-8">
+    <div class="space-y-5">
+      <div class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)]/80 px-3 py-1 font-mono text-xs text-[var(--muted)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"></span>
+        <span>{SITE.location}</span>
+        <span class="opacity-50">·</span>
+        <span class="text-[var(--ink)]">{SITE.status}</span>
+      </div>
+
+      <h1 class="font-serif text-5xl leading-[1.06] tracking-tight text-[var(--ink)] sm:text-6xl">
+        Building resilient platforms, <span class="italic text-[var(--accent)]">observable</span> by default.
+      </h1>
+
+      <p class="max-w-2xl text-base leading-relaxed text-[var(--muted)] sm:text-lg">
+        Hi, I’m <strong class="font-medium text-[var(--ink)]">Alan Liang</strong> — a Staff Software &amp; Platform Engineer
+        in Melbourne at <strong class="font-medium text-[var(--ink)]">Commonwealth Bank of Australia</strong>.
+        I build cloud-native Kubernetes platforms, GitOps progressive delivery systems, high-throughput observability pipelines,
+        and AI engineering tooling — with prior stops at <strong class="font-medium text-[var(--ink)]">AWS</strong> and
+        <strong class="font-medium text-[var(--ink)]"> Ericsson</strong>.
+      </p>
+
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <a
+          href="/projects"
+          class="inline-flex items-center gap-2 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-medium text-[var(--bg)] transition-opacity hover:opacity-90"
+        >
+          Explore Projects
+        </a>
+        <a
+          href="/blog"
+          class="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)]/60 px-4 py-2.5 text-sm font-medium text-[var(--ink)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          Read Writing
+        </a>
+        <a
+          href={SITE.github}
+          target="_blank"
+          rel="noreferrer"
+          class="px-2 py-2 font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--ink)]"
+        >
+          github.com/{SITE.handle} ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Signature interactive element -->
+    <TelemetryCanvas client:load />
+  </section>
+
+  <!-- Selected Projects -->
+  <section class="mt-20 space-y-6">
+    <div class="flex items-baseline justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Selected Work</p>
+        <h2 class="mt-1 font-serif text-3xl text-[var(--ink)]">Platforms &amp; Projects</h2>
+      </div>
+      <a
+        href="/projects"
+        class="font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        All projects →
+      </a>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      {featuredProjects.map((project) => (
+        <a
+          href={`/projects/${project.id}`}
+          class="group flex flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)]/50 p-5 transition-all hover:border-[var(--accent)]/60 hover:bg-[var(--surface)]"
+        >
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between font-mono text-[11px] text-[var(--muted)]">
+              <span>{project.data.category}</span>
+              <span>{project.data.year}</span>
+            </div>
+            <h3 class="text-lg font-semibold tracking-tight text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+              {project.data.title}
+            </h3>
+            <p class="text-sm leading-relaxed text-[var(--muted)]">{project.data.summary}</p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border)] pt-3">
+            <div class="flex flex-wrap gap-1.5">
+              {project.data.tags.slice(0, 3).map((tag) => (
+                <span class="rounded border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 font-mono text-[10px] text-[var(--muted)]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            {project.data.metrics && (
+              <span class="font-mono text-[11px] text-[var(--accent)]">
+                {project.data.metrics}
+              </span>
+            )}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Latest Writing -->
+  <section class="mt-20 space-y-6">
+    <div class="flex items-baseline justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Notebook</p>
+        <h2 class="mt-1 font-serif text-3xl text-[var(--ink)]">Latest Writing</h2>
+      </div>
+      <a
+        href="/blog"
+        class="font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        All posts →
+      </a>
+    </div>
+
+    <div class="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+      {latestPosts.map((post) => (
+        <a
+          href={`/blog/${post.id}`}
+          class="group flex flex-col gap-1.5 py-4 transition-colors sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
+        >
+          <div class="min-w-0">
+            <h3 class="text-base font-medium text-[var(--ink)] transition-colors group-hover:text-[var(--accent)]">
+              {post.data.title}
+            </h3>
+            <p class="mt-0.5 line-clamp-1 text-sm text-[var(--muted)]">
+              {post.data.description}
+            </p>
+          </div>
+          <div class="flex shrink-0 items-center gap-3 font-mono text-xs text-[var(--muted)]">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            <span class="hidden opacity-60 sm:inline">·</span>
+            <span class="hidden sm:inline">{post.data.readingTime}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section class="mt-20 space-y-6">
+    <div class="flex items-baseline justify-between gap-4">
+      <div>
+        <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Track Record</p>
+        <h2 class="mt-1 font-serif text-3xl text-[var(--ink)]">Experience</h2>
+      </div>
+      <a
+        href="/resume"
+        class="font-mono text-xs text-[var(--muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        Full resume →
+      </a>
+    </div>
+
+    <ExperienceTimeline items={EXPERIENCE} client:visible />
+  </section>
+</Layout>

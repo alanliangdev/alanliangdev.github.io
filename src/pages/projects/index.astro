@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ProjectExplorer from '../../components/ProjectExplorer';
+import { SITE } from '../../data/site';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const entries = projects.map((p) => ({
+  id: p.id,
+  title: p.data.title,
+  summary: p.data.summary,
+  category: p.data.category,
+  status: p.data.status,
+  year: p.data.year,
+  metrics: p.data.metrics,
+  tags: p.data.tags,
+  repoUrl: p.data.repoUrl,
+}));
+---
+
+<Layout title={`Projects — ${SITE.name}`} description="Platform engineering case studies, Kubernetes controllers, and cloud experiments.">
+  <section class="space-y-10">
+    <div class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Projects</p>
+      <h1 class="font-serif text-4xl text-[var(--ink)] sm:text-5xl">Platforms &amp; Builds</h1>
+      <p class="max-w-2xl text-base text-[var(--muted)]">
+        A mix of large-scale internal platform architecture case studies and open-source Kubernetes &amp; AI tooling experiments.
+      </p>
+    </div>
+
+    <ProjectExplorer projects={entries} client:load />
+  </section>
+</Layout>

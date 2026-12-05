@@ -1,0 +1,26 @@
+---
+title: Enterprise Kubernetes & GitOps Platform
+summary: Multi-tenant Kubernetes API abstraction, progressive GitOps delivery with Argo CD, Kargo & Argo Rollouts, and AWS Spot/Graviton FinOps.
+category: Platform
+status: Production
+year: "2022–2026"
+metrics: Multi-cluster · 50%+ cost savings
+tags: [Kubernetes, Istio, Kargo, AWS]
+featured: true
+order: 1
+---
+
+## Overview
+
+Scaling Kubernetes across a large engineering organisation isn’t primarily a cluster-lifecycle problem — it’s a **developer experience, progressive delivery, and multi-tenancy** problem. This work focused on giving product teams a paved, self-service path from Git repository to production on AWS.
+
+## Key Architecture Decisions
+
+- **Progressive GitOps Delivery:** Automated environment promotion across `dev → test → non-prod → prod` using **Argo CD**, **Kargo**, and **Argo Rollouts** for out-of-the-box canary and blue-green deployments.
+- **Platform Guardrails:** Kubernetes API abstraction leveraging **Istio** service mesh, ephemeral environments, **Kyverno** policy guardrails, and automated verification checks.
+- **Cost-Optimised Compute:** Delivered **50%+ weekly AWS compute cost reductions** through automated node scheduling and adopting **AWS Spot and Graviton** instances by default with Kubernetes HA.
+- **Unified Developer Portal & MCP:** Built a single-pane-of-glass developer portal (with an **MCP** integration) unifying deployment status, logs, metrics, ephemeral environments, and GitHub PRs.
+
+## What I’d Emphasize Again
+
+Golden paths only win when they are **faster and safer** than rolling your own infrastructure. Keeping abstractions thin, observable, and debuggable mattered far more than hiding Kubernetes completely.

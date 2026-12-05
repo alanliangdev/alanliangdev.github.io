@@ -1,0 +1,23 @@
+---
+title: High-Throughput Observability & Telemetry Pipelines
+summary: Greenfield high-throughput NetFlow ingestion on ClickHouse, HA Prometheus/Thanos fleets, and OpenTelemetry pipelines for containerised workloads.
+category: Platform
+status: Production
+year: "2025–2026"
+metrics: ClickHouse · Sub-sec queries
+tags: [ClickHouse, OTel, Kubernetes]
+featured: true
+order: 2
+---
+
+## Why Build from the Ground Up
+
+At scale, observability pipelines fail in the exact moments you need them most — during traffic spikes, cascading retries, or sudden telemetry bursts. The goal was predictable backpressure, sub-second analytical queries, and low operational overhead.
+
+## Core Systems Built
+
+- **Network Monitoring Observability:** Greenfield NetFlow ingestion and observability pipeline (tens of thousands of flows/sec) across **Telegraf**, **S3**, and **ClickHouse** on AWS/Kubernetes under Argo CD — optimised for sub-second queries across terabytes of data.
+- **OpenTelemetry Workload Pipelines:** Designed **OpenTelemetry (OTel)** ingestion pipelines streaming container and coding-agent sandbox telemetry into **ClickHouse & Grafana** for operational visibility.
+- **HA Cluster Monitoring:** Engineered a highly available **Prometheus + Thanos/AMP** monitoring stack across a large multi-cluster Amazon EKS fleet.
+
+> A telemetry system that goes blind during an incident isn’t observability — it’s a fair-weather dashboard.

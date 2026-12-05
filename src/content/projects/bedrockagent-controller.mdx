@@ -1,0 +1,34 @@
+---
+title: bedrockagent-controller
+summary: A Kubernetes controller for declaratively provisioning and reconciling Amazon Bedrock agents using native Custom Resource Definitions.
+category: Open Source
+status: Active
+year: "2025"
+metrics: K8s Operator · AI Infra
+tags: [Kubernetes, AWS, Bedrock, Go, Operators]
+repoUrl: https://github.com/alanliangdev/bedrockagent-controller
+featured: true
+order: 3
+---
+
+## Motivation
+
+Managing AI agents manually through consoles or ad-hoc scripts breaks down quickly once you want version control, environment promotion, and drift detection. `bedrockagent-controller` brings the Kubernetes reconciliation loop to Amazon Bedrock agents.
+
+## How It Works
+
+Define an agent’s instructions, model, and action groups as a Kubernetes CRD, and let the controller reconcile desired state against AWS APIs:
+
+```yaml
+apiVersion: ai.alanliang.dev/v1alpha1
+kind: BedrockAgent
+metadata:
+  name: platform-helper
+spec:
+  foundationModel: anthropic.claude-3-5-sonnet
+  instruction: "Assist engineers with cluster diagnostics."
+```
+
+## Takeaways
+
+Treating AI infrastructure like any other cloud resource — declarative, Git-backed, and continuously reconciled — makes experimentation much safer to graduate into production.

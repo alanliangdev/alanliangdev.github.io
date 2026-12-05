@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import BlogExplorer from '../../components/BlogExplorer';
+import { SITE } from '../../data/site';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const entries = posts.map((p) => ({
+  id: p.id,
+  title: p.data.title,
+  description: p.data.description,
+  pubDate: p.data.pubDate.toLocaleDateString('en-AU', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }),
+  tags: p.data.tags,
+  readingTime: p.data.readingTime,
+}));
+---
+
+<Layout title={`Writing — ${SITE.name}`} description="Engineering notes on Kubernetes, telemetry, AWS, and platform design.">
+  <section class="space-y-10">
+    <div class="space-y-3">
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">Writing</p>
+      <h1 class="font-serif text-4xl text-[var(--ink)] sm:text-5xl">Engineering Notebook</h1>
+      <p class="max-w-2xl text-base text-[var(--muted)]">
+        Notes on distributed telemetry, multi-tenant Kubernetes platforms, AWS container infrastructure, and practical agent tooling.
+      </p>
+    </div>
+
+    <BlogExplorer posts={entries} client:load />
+  </section>
+</Layout>
