@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Activity, ArrowUpRight, Cpu, Layers, Server, Sparkles } from 'lucide-react';
 
 interface SystemNode {
@@ -80,6 +80,7 @@ const SPARKLINE_SPIKE = [32, 38, 54, 78, 86, 72, 64, 81, 90, 76, 68, 74, 82, 65,
 export default function TelemetryCanvas() {
   const [selectedId, setSelectedId] = useState<string>('telemetry');
   const [mode, setMode] = useState<'steady' | 'spike'>('steady');
+  const prefersReducedMotion = useReducedMotion();
 
   const selected = NODES.find((n) => n.id === selectedId) ?? NODES[1];
   const nodeMap = Object.fromEntries(NODES.map((n) => [n.id, n]));
@@ -103,10 +104,7 @@ export default function TelemetryCanvas() {
       {/* Top chrome bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-2.5">
         <div className="flex items-center gap-2 font-mono text-xs text-[var(--muted)]">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent)] opacity-60"></span>
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-[var(--accent)]"></span>
-          </span>
+          <span className="inline-flex h-2 w-2 rounded-full bg-[var(--accent)]"></span>
           <span className="text-[var(--ink)]">system.topology</span>
           <span className="hidden sm:inline opacity-60">·</span>
           <span className="hidden sm:inline">click a node to inspect</span>
@@ -177,30 +175,31 @@ export default function TelemetryCanvas() {
           })}
         </svg>
 
-        {/* Crisp round animated signal pulses */}
-        {EDGES.map(([fromId, toId], i) => {
-          const from = nodeMap[fromId];
-          const to = nodeMap[toId];
-          return (
-            <motion.span
-              key={`pulse-${fromId}-${toId}`}
-              aria-hidden="true"
-              className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]"
-              initial={{ left: `${from.x}%`, top: `${from.y}%`, opacity: 0 }}
-              animate={{
-                left: [`${from.x}%`, `${to.x}%`],
-                top: [`${from.y}%`, `${to.y}%`],
-                opacity: [0, 1, 1, 0],
-              }}
-              transition={{
-                duration: mode === 'spike' ? 1.15 : 2.5,
-                repeat: Infinity,
-                delay: i * (mode === 'spike' ? 0.22 : 0.45),
-                ease: 'easeInOut',
-              }}
-            />
-          );
-        })}
+        {/* Crisp round animated signal pulses (only when reduced motion is off) */}
+        {!prefersReducedMotion &&
+          EDGES.map(([fromId, toId], i) => {
+            const from = nodeMap[fromId];
+            const to = nodeMap[toId];
+            return (
+              <motion.span
+                key={`pulse-${fromId}-${toId}`}
+                aria-hidden="true"
+                className="pointer-events-none absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--accent)] shadow-[0_0_8px_var(--accent)]"
+                initial={{ left: `${from.x}%`, top: `${from.y}%`, opacity: 0 }}
+                animate={{
+                  left: [`${from.x}%`, `${to.x}%`],
+                  top: [`${from.y}%`, `${to.y}%`],
+                  opacity: [0, 1, 1, 0],
+                }}
+                transition={{
+                  duration: mode === 'spike' ? 1.15 : 2.5,
+                  repeat: Infinity,
+                  delay: i * (mode === 'spike' ? 0.22 : 0.45),
+                  ease: 'easeInOut',
+                }}
+              />
+            );
+          })}
 
         {/* Interactive Node Pills */}
         {NODES.map((node) => {
@@ -211,10 +210,9 @@ export default function TelemetryCanvas() {
               type="button"
               onClick={() => setSelectedId(node.id)}
               onMouseEnter={() => setSelectedId(node.id)}
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.98 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
               style={{ left: `${node.x}%`, top: `${node.y}%` }}
-              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border px-3 py-2 text-left transition-colors ${
+              className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-xl border px-3 py-2 text-left transition-colors duration-150 ${
                 isSelected
                   ? 'z-10 border-[var(--accent)] bg-[var(--bg)] shadow-[0_0_0_3px_var(--accent-soft)]'
                   : 'border-[var(--border-strong)] bg-[var(--bg)]/95 hover:border-[var(--accent)]/60'
