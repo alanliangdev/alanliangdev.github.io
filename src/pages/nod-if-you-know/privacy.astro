@@ -1,0 +1,15 @@
+---
+import Layout from '../../layouts/Layout.astro';
+// Copied as it is from the game's own store page files. To change the policy, change it there and copy it again.
+import policy from '../../legal/nod-if-you-know-privacy.html?raw';
+
+const [, title, body] = policy.match(/<h1>(.*?)<\/h1>([\s\S]*?)<\/html>/) ?? [];
+if (!title || !body) throw new Error('The privacy policy file has no heading or text');
+---
+
+<Layout title={title} description="What the party game Nod If You Know keeps on your phone, and what leaves it.">
+  <article class="space-y-8">
+    <h1 class="font-serif text-4xl leading-tight text-[var(--ink)] sm:text-5xl">{title}</h1>
+    <div class="prose-editorial" set:html={body} />
+  </article>
+</Layout>
