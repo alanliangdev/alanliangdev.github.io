@@ -1,8 +1,8 @@
 // Keeps the whole game on the phone, so it opens with no internet. web/page.ts fills in the two blanks.
 // Kept for the whole website, so the folder is in the name.
 const OURS = `nod-if-you-know-${new URL(self.registration.scope).pathname}-`;
-const NAME = `${OURS}5e9c315ad72c`;
-const FILES = JSON.parse('["./","./assets/familjen-grotesk-latin-DHszBIP7.woff2","./assets/anybody-latin-ext-CgSYRcCv.woff2","./assets/anybody-vietnamese-CzZcz2ux.woff2","./assets/anybody-latin-CxzYSWEJ.woff2","./assets/familjen-grotesk-latin-ext-ylE9KFuY.woff2","./assets/familjen-grotesk-vietnamese-DigPtK6w.woff2","./assets/index-TrEg8wQG.css","./assets/index-nA9IGcj3.js","./assets/web-BWZJFizE.js","./icon.svg","./licences.txt","./icon-180.png","./icon-192.png","./icon-512.png","./app.webmanifest"]');
+const NAME = `${OURS}0e2fc4185e50`;
+const FILES = JSON.parse('["./","./assets/familjen-grotesk-latin-DHszBIP7.woff2","./assets/anybody-latin-ext-CgSYRcCv.woff2","./assets/anybody-latin-CxzYSWEJ.woff2","./assets/anybody-vietnamese-CzZcz2ux.woff2","./assets/familjen-grotesk-vietnamese-DigPtK6w.woff2","./assets/familjen-grotesk-latin-ext-ylE9KFuY.woff2","./assets/index-TrEg8wQG.css","./assets/index-CQ6-3-xF.js","./assets/web-CjF9q3c-.js","./icon.svg","./licences.txt","./icon-180.png","./icon-192.png","./icon-512.png","./app.webmanifest"]');
 
 const fresh = (f) => new Request(f, { cache: 'reload' });
 // All of it or none of it. A website may still hand out its last page for a while after a change, and that one would be
